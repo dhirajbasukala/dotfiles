@@ -158,3 +158,27 @@ export AWS_PAGER=""
 export PATH="$HOME/.local/bin:$PATH"
 
 export XDG_CONFIG_HOME="$HOME/.config"
+
+# Smart `workmux add`: resolve base branch from existing local/remote branches.
+wma() {
+  local branch="$1"
+  if [[ -z "$branch" ]]; then
+    echo "usage: wma <branch> [extra workmux add args...]" >&2
+    return 1
+  fi
+  shift
+
+  git fetch origin --quiet
+
+  if git show-ref --verify --quiet "refs/heads/$branch"; then
+    echo "↪ '$branch' exists locally — checking it out"
+    workmux add "$branch" "$@"
+  elif git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+    echo "↪ '$branch' exists on origin — basing new local branch on origin/$branch"
+    workmux add "$branch" --base "origin/$branch" "$@"
+  else
+    echo "✦ '$branch' is new — basing on main"
+    workmux add "$branch" "$@"  # uses base_branch: main from workmux.yaml
+  fi
+}
+export EDITOR=nvim
