@@ -168,17 +168,31 @@ wma() {
   fi
   shift
 
-  git fetch origin --quiet
+  # A failed fetch (VPN down, SSH agent locked) leaves remote refs stale and
+  # would misclassify a remote branch as new — abort instead.
+  if ! git fetch origin; then
+    echo "✗ git fetch origin failed — refusing to guess with stale refs" >&2
+    return 1
+  fi
 
   if git show-ref --verify --quiet "refs/heads/$branch"; then
     echo "↪ '$branch' exists locally — checking it out"
     workmux add "$branch" "$@"
   elif git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
-    echo "↪ '$branch' exists on origin — basing new local branch on origin/$branch"
-    workmux add "$branch" --base "origin/$branch" "$@"
+    echo "↪ '$branch' exists on origin — tracking origin/$branch"
+    # Pass the remote ref as the branch arg so workmux creates a local
+    # '$branch' that tracks origin/$branch. Using --base origin/$branch
+    # instead resolves to a bare SHA and loses the upstream link.
+    workmux add "origin/$branch" "$@"
   else
-    echo "✦ '$branch' is new — basing on main"
-    workmux add "$branch" "$@"  # uses base_branch: main from workmux.yaml
+    # Base explicitly on the default branch: workmux falls back to the
+    # *currently checked-out* branch when base_branch isn't set in
+    # .workmux.yaml, which silently bases new work on whatever HEAD is.
+    local default_branch
+    default_branch=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)
+    default_branch=${default_branch:-origin/main}
+    echo "✦ '$branch' not found locally or on origin — new branch based on $default_branch"
+    workmux add "$branch" --base "$default_branch" "$@"
   fi
 }
 export EDITOR=nvim
