@@ -62,6 +62,11 @@
         clean = git-lfs clean -- %f
         smudge = git-lfs smudge -- %f
 
+[gpg]
+        format = ssh
+[gpg "ssh"]
+        allowedSignersFile = ~/.ssh/allowed_signers
+
 # Machine-specific overrides. Keep last so it wins.
 [include]
         path = ~/.gitconfig.local
