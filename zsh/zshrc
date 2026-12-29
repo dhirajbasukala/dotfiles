@@ -205,4 +205,22 @@ wmr() {
   workmux remove "$@"
 }
 
+# Tab completion: load workmux's own zsh completions, then make the wm*
+# shortcuts complete like the subcommand they wrap (wmr <Tab> lists worktree
+# names, wma <Tab> lists branches, flags complete too).
+if (( $+commands[workmux] )); then
+  eval "$(workmux completions zsh)"
+  _wm_as() {  # usage: _wm_as <subcommand> — rewrite `wmX args` as `workmux <sub> args`
+    words=(workmux "$1" "${words[@]:1}")
+    (( CURRENT += 1 ))
+    _workmux
+  }
+  _wma() { _wm_as add }
+  _wml() { _wm_as list }
+  _wmr() { _wm_as remove }
+  compdef _wma wma
+  compdef _wml wml
+  compdef _wmr wmr
+fi
+
 export EDITOR=nvim
