@@ -1,0 +1,32 @@
+# Global workmux config — applies to every repo.
+# Per-project overrides live in <repo>/.workmux.yaml (only what differs).
+# Lists like post_create / files.copy can include "<global>" to extend these.
+nerdfont: true
+
+# All worktrees under one root, namespaced per repo:
+#   ~/work/workmux_trees/<repo>/<branch>
+worktree_dir: ~/work/workmux_trees/{project}
+
+window_prefix: "{project} "
+mode: session
+base_branch: main
+agent: claude
+
+# Default layout for any repo without its own `windows`.
+windows:
+  - name: nvim
+    panes:
+      - command: nvim .
+        focus: true
+  - name: agent
+    panes:
+      - command: <agent>
+
+status_format: true
+status_icons:
+  working: "🤖"
+  waiting: "💬"
+  done: "✅"
+
+sidebar:
+  layout: tiles

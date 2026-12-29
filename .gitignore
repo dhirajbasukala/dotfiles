@@ -21,3 +21,6 @@ rad.json
 #Test results file
 TestResults.xml.DS_Store
 .DS_Store
+
+# work-specific config lives in the private ~/dotfiles-private repo
+workmux/projects/

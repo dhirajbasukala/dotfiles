@@ -195,4 +195,14 @@ wma() {
     workmux add "$branch" --base "$default_branch" "$@"
   fi
 }
+# shortcut for workmux list
+wml() {
+  workmux list "$@"
+}
+# shortcut for workmux remove: forwards all args (names and flags such as
+# --force), so `wmr foo`, `wmr foo --force` and `wmr a b -k` all work.
+wmr() {
+  workmux remove "$@"
+}
+
 export EDITOR=nvim

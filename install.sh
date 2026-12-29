@@ -27,4 +27,27 @@ symlink "lazygit/config.yml" ".config/lazygit/config.yml"
 symlink "htop/htoprc" ".config/htop/htoprc"
 symlink "pgcli/config" ".config/pgcli/config"
 
+# workmux: global config (public, here).
+symlink "workmux/config.yaml" ".config/workmux/config.yaml"
+
+# workmux per-project overrides are work-specific, so they live in the private
+# ~/dotfiles-private repo: workmux/projects/<repo>.yaml -> ~/work/<repo>/.workmux.yaml.
+# Skipped if that repo isn't cloned; repos not cloned yet are skipped too —
+# re-run install.sh after cloning them.
+PRIVATE="${DOTFILES_PRIVATE:-$HOME/dotfiles-private}"
+if [ -d "$PRIVATE/workmux/projects" ]; then
+  for f in "$PRIVATE"/workmux/projects/*.yaml; do
+    [ -e "$f" ] || continue
+    repo="$(basename "$f" .yaml)"
+    if [ -d "$HOME/work/$repo" ]; then
+      ln -sfn "$f" "$HOME/work/$repo/.workmux.yaml"
+      echo "  linked $HOME/work/$repo/.workmux.yaml -> $f"
+    else
+      echo "  skipped workmux config for $repo (~/work/$repo not found)"
+    fi
+  done
+else
+  echo "  skipped workmux project configs ($PRIVATE not found)"
+fi
+
 echo "DONE."
